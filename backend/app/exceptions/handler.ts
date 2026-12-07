@@ -1,27 +1,44 @@
 import app from '@adonisjs/core/services/app'
-import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
+import { HttpContext, ExceptionHandler } from '@adonisjs/core/http'
+import { errors as vineErrors } from '@vinejs/vine'
 
 export default class HttpExceptionHandler extends ExceptionHandler {
-  /**
-   * In debug mode, the exception handler will display verbose errors
-   * with pretty printed stack traces.
-   */
   protected debug = !app.inProduction
 
-  /**
-   * The method is used for handling errors and returning
-   * response to the client
-   */
   async handle(error: unknown, ctx: HttpContext) {
+    if (error instanceof vineErrors.E_VALIDATION_ERROR) {
+      return ctx.response.status(422).send({
+        erro: error.messages[0]?.message ?? 'Dados inválidos',
+        errors: error.messages,
+      })
+    }
+
+    const pgError = error as { code?: string; status?: number; message?: string }
+
+    if (pgError?.code === '23505') {
+      return ctx.response.status(409).send({ erro: 'Já existe um registro com esses dados' })
+    }
+    if (pgError?.code === '23503') {
+      return ctx.response
+        .status(409)
+        .send({ erro: 'Operação não permitida: existem registros relacionados' })
+    }
+    if (pgError?.code === 'E_ROW_NOT_FOUND') {
+      return ctx.response.status(404).send({ erro: 'Registro não encontrado' })
+    }
+    if (pgError?.code === 'E_UNAUTHORIZED_ACCESS') {
+      return ctx.response.status(401).send({ erro: 'Não autorizado' })
+    }
+
+    const status = pgError?.status
+    if (status && status >= 400 && status < 500) {
+      const mensagem = status === 404 ? 'Rota não encontrada' : (pgError.message ?? 'Requisição inválida')
+      return ctx.response.status(status).send({ erro: mensagem })
+    }
+
     return super.handle(error, ctx)
   }
 
-  /**
-   * The method is used to report error to the logging service or
-   * the a third party error monitoring service.
-   *
-   * @note You should not attempt to send a response from this method.
-   */
   async report(error: unknown, ctx: HttpContext) {
     return super.report(error, ctx)
   }
