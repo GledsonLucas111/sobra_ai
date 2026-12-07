@@ -17,7 +17,10 @@ export function intervaloDoMes(mes: string): { inicio: string; fim: string } {
   }
 }
 
-export function dataLocalParaDateTime(data: Date): DateTime {
+export function dataLocalParaDateTime(data: DateTime | Date): DateTime {
+  if (DateTime.isDateTime(data)) {
+    return data.startOf('day')
+  }
   return DateTime.fromObject({
     year: data.getFullYear(),
     month: data.getMonth() + 1,

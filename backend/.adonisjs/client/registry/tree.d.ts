@@ -2,20 +2,30 @@
 import type { routes } from './index.ts'
 
 export interface ApiDefinition {
-  auth: {
-    newAccount: {
-      store: typeof routes['auth.new_account.store']
-    }
-    accessTokens: {
-      store: typeof routes['auth.access_tokens.store']
-    }
+  users: {
+    store: typeof routes['users.store']
   }
-  profile: {
-    profile: {
-      show: typeof routes['profile.profile.show']
-    }
-    accessTokens: {
-      destroy: typeof routes['profile.access_tokens.destroy']
-    }
+  session: {
+    store: typeof routes['session.store']
+    show: typeof routes['session.show']
+  }
+  categorias: {
+    index: typeof routes['categorias.index']
+    store: typeof routes['categorias.store']
+    update: typeof routes['categorias.update']
+    destroy: typeof routes['categorias.destroy']
+  }
+  lancamentos: {
+    index: typeof routes['lancamentos.index']
+    show: typeof routes['lancamentos.show']
+    store: typeof routes['lancamentos.store']
+    update: typeof routes['lancamentos.update']
+    destroy: typeof routes['lancamentos.destroy']
+  }
+  resumo: {
+    show: typeof routes['resumo.show']
+  }
+  sugestoes: {
+    show: typeof routes['sugestoes.show']
   }
 }

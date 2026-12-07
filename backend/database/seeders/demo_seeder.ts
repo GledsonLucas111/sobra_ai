@@ -4,12 +4,6 @@ import Usuario from '#models/usuario'
 import Categoria, { type TipoLancamento } from '#models/categoria'
 import Lancamento from '#models/lancamento'
 
-/**
- * Seed de demonstração: cria o usuário demo@sobraai.com (senha 123456) com categorias
- * e lançamentos do mês atual.
- *
- * Executar com: node ace db:seed
- */
 export default class extends BaseSeeder {
   async run() {
     const email = 'demo@sobraai.com'
@@ -19,7 +13,6 @@ export default class extends BaseSeeder {
       { nome: 'Usuário Demo', email, senhaHash: '123456' }
     )
 
-    // Recria os dados do usuário demo para o seed poder ser executado várias vezes
     await Lancamento.query().where('usuarioId', usuario.id).delete()
     await Categoria.query().where('usuarioId', usuario.id).delete()
 

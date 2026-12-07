@@ -4,7 +4,10 @@
  */
 
 export const controllers = {
-  AccessTokens: () => import('#controllers/categorias_controller'),
-  NewAccount: () => import('#controllers/new_account_controller'),
-  Profile: () => import('#controllers/profile_controller'),
+  Categorias: () => import('#controllers/categorias_controller'),
+  Lancamentos: () => import('#controllers/lancamentos_controller'),
+  Resumo: () => import('#controllers/resumo_controller'),
+  Session: () => import('#controllers/session_controller'),
+  Sugestoes: () => import('#controllers/sugestoes_controller'),
+  Users: () => import('#controllers/users_controller'),
 }

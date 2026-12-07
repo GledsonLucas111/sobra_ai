@@ -70,7 +70,7 @@ export default class LancamentosController {
       categoriaId: dados.categoriaId,
       descricao: dados.descricao,
       valor: Number(dados.valor.toFixed(2)),
-      data: dataLocalParaDateTime(dados.data),
+      data: dados.data,
       tipo: dados.tipo,
       recorrente: dados.recorrente ?? false,
     })
@@ -102,7 +102,7 @@ export default class LancamentosController {
     atual.merge({
       ...(dados.descricao !== undefined && { descricao: dados.descricao }),
       ...(dados.valor !== undefined && { valor: Number(dados.valor.toFixed(2)) }),
-      ...(dados.data !== undefined && { data: dataLocalParaDateTime(dados.data) }),
+      ...(dados.data !== undefined && { data: dados.data }),
       ...(dados.tipo !== undefined && { tipo: dados.tipo }),
       ...(dados.categoriaId !== undefined && { categoriaId: dados.categoriaId }),
       ...(dados.recorrente !== undefined && { recorrente: dados.recorrente }),

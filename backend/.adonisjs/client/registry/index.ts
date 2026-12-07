@@ -3,32 +3,94 @@ import type { AdonisEndpoint } from '@tuyau/core/types'
 import type { Registry } from './schema.d.ts'
 import type { ApiDefinition } from './tree.d.ts'
 
+export type { Route, Path } from './schema.d.ts'
+
 const placeholder: any = {}
 
 const routes = {
-  'auth.new_account.store': {
+  'users.store': {
     methods: ["POST"],
-    pattern: '/api/v1/auth/signup',
-    tokens: [{"old":"/api/v1/auth/signup","type":0,"val":"api","end":""},{"old":"/api/v1/auth/signup","type":0,"val":"v1","end":""},{"old":"/api/v1/auth/signup","type":0,"val":"auth","end":""},{"old":"/api/v1/auth/signup","type":0,"val":"signup","end":""}],
-    types: placeholder as Registry['auth.new_account.store']['types'],
+    pattern: '/auth/register',
+    tokens: [[0,"auth"],[0,"register"]],
+    types: placeholder as Registry['users.store']['types'],
   },
-  'auth.access_tokens.store': {
+  'session.store': {
     methods: ["POST"],
-    pattern: '/api/v1/auth/login',
-    tokens: [{"old":"/api/v1/auth/login","type":0,"val":"api","end":""},{"old":"/api/v1/auth/login","type":0,"val":"v1","end":""},{"old":"/api/v1/auth/login","type":0,"val":"auth","end":""},{"old":"/api/v1/auth/login","type":0,"val":"login","end":""}],
-    types: placeholder as Registry['auth.access_tokens.store']['types'],
+    pattern: '/auth/login',
+    tokens: [[0,"auth"],[0,"login"]],
+    types: placeholder as Registry['session.store']['types'],
   },
-  'profile.profile.show': {
+  'session.show': {
     methods: ["GET","HEAD"],
-    pattern: '/api/v1/account/profile',
-    tokens: [{"old":"/api/v1/account/profile","type":0,"val":"api","end":""},{"old":"/api/v1/account/profile","type":0,"val":"v1","end":""},{"old":"/api/v1/account/profile","type":0,"val":"account","end":""},{"old":"/api/v1/account/profile","type":0,"val":"profile","end":""}],
-    types: placeholder as Registry['profile.profile.show']['types'],
+    pattern: '/auth/me',
+    tokens: [[0,"auth"],[0,"me"]],
+    types: placeholder as Registry['session.show']['types'],
   },
-  'profile.access_tokens.destroy': {
+  'categorias.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/categorias',
+    tokens: [[0,"categorias"]],
+    types: placeholder as Registry['categorias.index']['types'],
+  },
+  'categorias.store': {
     methods: ["POST"],
-    pattern: '/api/v1/account/logout',
-    tokens: [{"old":"/api/v1/account/logout","type":0,"val":"api","end":""},{"old":"/api/v1/account/logout","type":0,"val":"v1","end":""},{"old":"/api/v1/account/logout","type":0,"val":"account","end":""},{"old":"/api/v1/account/logout","type":0,"val":"logout","end":""}],
-    types: placeholder as Registry['profile.access_tokens.destroy']['types'],
+    pattern: '/categorias',
+    tokens: [[0,"categorias"]],
+    types: placeholder as Registry['categorias.store']['types'],
+  },
+  'categorias.update': {
+    methods: ["PUT"],
+    pattern: '/categorias/:id',
+    tokens: [[0,"categorias"],[1,"id"]],
+    types: placeholder as Registry['categorias.update']['types'],
+  },
+  'categorias.destroy': {
+    methods: ["DELETE"],
+    pattern: '/categorias/:id',
+    tokens: [[0,"categorias"],[1,"id"]],
+    types: placeholder as Registry['categorias.destroy']['types'],
+  },
+  'lancamentos.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/lancamentos',
+    tokens: [[0,"lancamentos"]],
+    types: placeholder as Registry['lancamentos.index']['types'],
+  },
+  'lancamentos.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/lancamentos/:id',
+    tokens: [[0,"lancamentos"],[1,"id"]],
+    types: placeholder as Registry['lancamentos.show']['types'],
+  },
+  'lancamentos.store': {
+    methods: ["POST"],
+    pattern: '/lancamentos',
+    tokens: [[0,"lancamentos"]],
+    types: placeholder as Registry['lancamentos.store']['types'],
+  },
+  'lancamentos.update': {
+    methods: ["PUT"],
+    pattern: '/lancamentos/:id',
+    tokens: [[0,"lancamentos"],[1,"id"]],
+    types: placeholder as Registry['lancamentos.update']['types'],
+  },
+  'lancamentos.destroy': {
+    methods: ["DELETE"],
+    pattern: '/lancamentos/:id',
+    tokens: [[0,"lancamentos"],[1,"id"]],
+    types: placeholder as Registry['lancamentos.destroy']['types'],
+  },
+  'resumo.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/resumo',
+    tokens: [[0,"resumo"]],
+    types: placeholder as Registry['resumo.show']['types'],
+  },
+  'sugestoes.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/sugestoes',
+    tokens: [[0,"sugestoes"]],
+    types: placeholder as Registry['sugestoes.show']['types'],
   },
 } as const satisfies Record<string, AdonisEndpoint>
 
