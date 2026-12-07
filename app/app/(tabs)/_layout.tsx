@@ -15,7 +15,7 @@ export default function TabsLayout() {
       headerShadowVisible: false, headerTitleStyle: { color: c.ink },
     }}>
       <Tabs.Screen name="index" options={{ title: 'Resumo', tabBarIcon: icon('wallet-outline') }} />
-      <Tabs.Screen name="lancamentos" options={{ title: 'Lançamentos', headerShown: false, tabBarIcon: icon('swap-vertical-outline') }} />
+      <Tabs.Screen name="lancamentos" options={{ title: 'Lançamentos', headerShown: false, popToTopOnBlur: true, tabBarIcon: icon('swap-vertical-outline') }} />
       <Tabs.Screen name="categorias" options={{ title: 'Categorias', tabBarIcon: icon('pricetags-outline') }} />
       <Tabs.Screen name="sugestoes" options={{ title: 'Sugestões', tabBarIcon: icon('bulb-outline') }} />
     </Tabs>

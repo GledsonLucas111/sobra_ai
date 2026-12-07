@@ -1,19 +1,20 @@
-import { useState } from "react";
-import { Alert, Platform, Text, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Alert, Platform, Switch, Text, View } from "react-native";
 import { router } from "expo-router";
 import { api, TipoLancamento } from "./api";
 import { useLoad } from "./hooks";
-import { hoje, parseValor } from "./format";
+import { dataBR, hojeBR, mascaraData, parseValor } from "./format";
 import { errosDe, lancamentoSchema } from "./schemas";
 import { Button, Card, Chip, Estado, Field, c, t } from "./ui";
 
 export type Inicial = {
   id?: number;
   descricao: string;
-  valor: string;
-  data: string;
+  valor: string; // já no formato do campo, ex.: "12,50"
+  data: string; // ISO (AAAA-MM-DD), como vem da API
   tipo: TipoLancamento;
   categoriaId?: number;
+  recorrente?: boolean;
 };
 
 function filtrarValor(texto: string): string {
@@ -27,10 +28,12 @@ export function LancamentoForm({ inicial }: { inicial?: Inicial }) {
   const [tipo, setTipo] = useState<TipoLancamento>(inicial?.tipo ?? "despesa");
   const [descricao, setDescricao] = useState(inicial?.descricao ?? "");
   const [valor, setValor] = useState(inicial?.valor ?? "");
-  const [dataLanc, setDataLanc] = useState(inicial?.data ?? hoje());
+  // O campo trabalha em DD/MM/AAAA; o schema converte para AAAA-MM-DD ao salvar.
+  const [dataLanc, setDataLanc] = useState(inicial?.data ? dataBR(inicial.data) : hojeBR());
   const [categoriaId, setCategoriaId] = useState<number | undefined>(
-    inicial?.categoriaId ?? (inicial as any)?.categoria_id,
+    inicial?.categoriaId && inicial.categoriaId > 0 ? inicial.categoriaId : undefined,
   );
+  const [recorrente, setRecorrente] = useState(inicial?.recorrente ?? false);
   const [erros, setErros] = useState<Record<string, string>>({});
   const [erroApi, setErroApi] = useState("");
   const [sucesso, setSucesso] = useState("");
@@ -57,11 +60,20 @@ export function LancamentoForm({ inicial }: { inicial?: Inicial }) {
     }
   }
 
-  function concluirComFeedback(msg: string) {
+  // Se o usuário sair da tela antes do tempo, o redirecionamento atrasado
+  // não pode disparar (antes ele dava um "voltar" extra e caía no Resumo).
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  function concluirComFeedback(msg: string, mes?: string) {
     setSucesso(msg);
-    setTimeout(() => {
-      router.back();
-    }, 800);
+    timer.current = setTimeout(() => {
+      // dismissTo volta para a lista de forma determinística (em vez de
+      // router.back(), que pode cair em outra aba quando a pilha só tem esta tela).
+      router.dismissTo(
+        mes ? { pathname: "/lancamentos", params: { mes } } : "/lancamentos",
+      );
+    }, 700);
   }
 
   async function salvar() {
@@ -72,6 +84,7 @@ export function LancamentoForm({ inicial }: { inicial?: Inicial }) {
       data: dataLanc,
       tipo,
       categoriaId: categoriaId ?? 0,
+      recorrente,
     });
     if (!r.success) return setErros(errosDe(r));
 
@@ -79,7 +92,8 @@ export function LancamentoForm({ inicial }: { inicial?: Inicial }) {
     setBusy(true);
     try {
       await api.salvarLancamento(r.data, inicial?.id);
-      concluirComFeedback("Lançamento salvo com sucesso!");
+      // abre a lista no mês do lançamento, para ele aparecer lá mesmo se a data não for do mês atual
+      concluirComFeedback("Lançamento salvo com sucesso!", r.data.data.slice(0, 7));
     } catch (e: any) {
       setErroApi(e.message);
       setBusy(false);
@@ -148,9 +162,18 @@ export function LancamentoForm({ inicial }: { inicial?: Inicial }) {
       <Field
         label="Data (DD/MM/AAAA)"
         value={dataLanc}
-        onChangeText={setDataLanc}
+        onChangeText={(txt) => setDataLanc((anterior) => mascaraData(txt, anterior))}
+        keyboardType="number-pad"
+        inputMode="numeric"
+        maxLength={10}
+        placeholder="DD/MM/AAAA"
         erro={erros.data}
       />
+
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <Text style={t.body}>Se repete todo mês (recorrente)</Text>
+        <Switch value={recorrente} onValueChange={setRecorrente} trackColor={{ true: c.green }} />
+      </View>
 
       <Text style={t.muted}>
         Categoria ({tipo === "despesa" ? "Despesa" : "Receita"})
@@ -169,9 +192,12 @@ export function LancamentoForm({ inicial }: { inicial?: Inicial }) {
       </View>
 
       {!loading && categoriasDoTipo.length === 0 && (
-        <Text style={t.muted}>
-          Nenhuma categoria de {tipo === "despesa" ? "despesa" : "receita"} cadastrada. Crie uma na aba Categorias antes de lançar.
-        </Text>
+        <Card>
+          <Text style={t.muted}>
+            Nenhuma categoria de {tipo === "despesa" ? "despesa" : "receita"} cadastrada. Crie uma antes de lançar.
+          </Text>
+          <Button title="Criar categoria" kind="ghost" onPress={() => router.push("/categorias")} />
+        </Card>
       )}
 
       {erros.categoriaId ? (
@@ -192,7 +218,7 @@ export function LancamentoForm({ inicial }: { inicial?: Inicial }) {
 
       <Button title="Salvar lançamento" onPress={salvar} loading={busy} />
       {inicial?.id ? (
-        <Button title="Excluir lançamento" kind="danger" onPress={excluir} />
+        <Button title="Excluir lançamento" kind="danger" onPress={excluir} loading={busy} />
       ) : null}
     </>
   );

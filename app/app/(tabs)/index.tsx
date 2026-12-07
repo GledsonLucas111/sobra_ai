@@ -10,7 +10,7 @@ export default function Resumo() {
   const { sair } = useAuth();
   const [mes, setMes] = useState(mesAtual());
   const { data, erro, loading, reload } = useLoad(() => api.resumo(mes), [mes]);
-  const cats = data?.por_categoria ?? [];
+  const cats = data?.porCategoria ?? [];
   const max = Math.max(1, ...cats.map((x) => Number(x.total)));
   const saldo = Number(data?.saldo ?? 0);
 
@@ -32,9 +32,9 @@ export default function Resumo() {
             <Text style={t.h2}>Gastos por categoria</Text>
             {cats.length === 0 && <Text style={t.muted}>Nenhum gasto neste mês.</Text>}
             {cats.map((x) => (
-              <View key={x.categoria} style={{ gap: 4 }}>
+              <View key={x.categoriaId} style={{ gap: 4 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Text style={t.body}>{x.categoria}</Text><Text style={t.body}>{brl(x.total)}</Text>
+                  <Text style={t.body}>{x.nome}</Text><Text style={t.body}>{brl(x.total)}</Text>
                 </View>
                 <View style={{ height: 6, backgroundColor: c.line, borderRadius: 3 }}>
                   <View style={{ height: 6, borderRadius: 3, backgroundColor: c.red, width: `${(Number(x.total) / max) * 100}%` }} />

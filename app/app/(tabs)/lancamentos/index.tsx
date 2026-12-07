@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { api, Lancamento } from '../../../src/api';
 import { useLoad } from '../../../src/hooks';
 import { brl, dataBR, mesAtual } from '../../../src/format';
@@ -9,13 +9,21 @@ import { Button, Card, Chip, Estado, MonthPicker, Screen, t, c } from '../../../
 export default function Lista() {
   const [mes, setMes] = useState(mesAtual());
   const [cat, setCat] = useState<number | undefined>();
+
+  // Ao salvar, o formulário manda o mês do lançamento para ele aparecer na lista.
+  const { mes: mesParam } = useLocalSearchParams<{ mes?: string }>();
+  useEffect(() => {
+    if (mesParam && /^\d{4}-(0[1-9]|1[0-2])$/.test(mesParam)) {
+      setMes(mesParam);
+      setCat(undefined);
+    }
+  }, [mesParam]);
   const { data, erro, loading, reload } = useLoad(async () => {
     const [lancs, cats] = await Promise.all([api.lancamentos(mes, cat), api.categorias()]);
     return { lancs, cats };
   }, [mes, cat]);
 
-  const catId = (l: Lancamento) =>
-    l.categoriaId ?? (l as unknown as { categoria_id?: number }).categoria_id;
+  const catId = (l: Lancamento) => l.categoriaId;
 
   const nomeCategoria = (l: Lancamento) => {
     if (l.categoria && typeof l.categoria === 'object') {
@@ -37,6 +45,7 @@ export default function Lista() {
         data: l.data.slice(0, 10),
         tipo: l.tipo,
         categoriaId: String(catId(l) ?? ''),
+        recorrente: String(!!l.recorrente),
       },
     });
 

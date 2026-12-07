@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Alert, Platform, Pressable, Switch, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Alert, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { api, Categoria, TipoLancamento } from '../../src/api';
 import { useLoad } from '../../src/hooks';
 import { categoriaSchema, errosDe } from '../../src/schemas';
@@ -48,6 +48,7 @@ export default function Categorias() {
   const [erros, setErros] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const scrollRef = useRef<ScrollView>(null);
 
   const limpar = () => {
     setEditId(undefined);
@@ -107,7 +108,7 @@ export default function Categorias() {
   }
 
   return (
-    <Screen>
+    <Screen scrollRef={scrollRef}>
       <Card>
         <Text style={t.h2}>{editId ? 'Editar categoria' : 'Nova categoria'}</Text>
         <Field
@@ -159,6 +160,7 @@ export default function Categorias() {
             setEssencial(k.essencial);
             setErros({});
             setFeedback('');
+            scrollRef.current?.scrollTo({ y: 0, animated: true });
           }}
         >
           <Card>

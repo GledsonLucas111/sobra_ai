@@ -5,7 +5,6 @@ import {
   useEffect,
   useState,
 } from "react";
-import * as SecureStore from "expo-secure-store";
 import { api, definirAoExpirar, definirToken } from "./api";
 import { getToken, saveToken, deleteToken } from './storage';
 
@@ -25,12 +24,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const guardar = async (t: string) => {
     definirToken(t);
     setTok(t);
-    await SecureStore.setItemAsync("token", t);
+    await saveToken("token", t);
   };
   const sair = async () => {
     definirToken(null);
     setTok(null);
-    await SecureStore.deleteItemAsync("token");
+    await deleteToken("token");
   };
 
   useEffect(() => {
