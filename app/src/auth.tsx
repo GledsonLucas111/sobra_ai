@@ -1,6 +1,13 @@
-import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
-import * as SecureStore from 'expo-secure-store';
-import { api, definirAoExpirar, definirToken } from './api';
+import {
+  createContext,
+  ReactNode,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import * as SecureStore from "expo-secure-store";
+import { api, definirAoExpirar, definirToken } from "./api";
+import { getToken, saveToken, deleteToken } from './storage';
 
 type Ctx = {
   token: string | null;
@@ -16,18 +23,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [pronto, setPronto] = useState(false);
 
   const guardar = async (t: string) => {
-    definirToken(t); setTok(t);
-    await SecureStore.setItemAsync('token', t);
+    definirToken(t);
+    setTok(t);
+    await SecureStore.setItemAsync("token", t);
   };
   const sair = async () => {
-    definirToken(null); setTok(null);
-    await SecureStore.deleteItemAsync('token');
+    definirToken(null);
+    setTok(null);
+    await SecureStore.deleteItemAsync("token");
   };
 
   useEffect(() => {
     definirAoExpirar(sair);
-    SecureStore.getItemAsync('token')
-      .then((t) => { if (t) { definirToken(t); setTok(t); } })
+    getToken("token")
+      .then((t) => {
+        if (t) {
+          definirToken(t);
+          setTok(t);
+        }
+      })
       .finally(() => setPronto(true));
   }, []);
 
@@ -41,5 +55,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   if (!pronto) return null;
-  return <AuthCtx.Provider value={{ token, signIn, signUp, sair }}>{children}</AuthCtx.Provider>;
+  return (
+    <AuthCtx.Provider value={{ token, signIn, signUp, sair }}>
+      {children}
+    </AuthCtx.Provider>
+  );
 }

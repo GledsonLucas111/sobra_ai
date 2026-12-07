@@ -14,10 +14,30 @@ export default function Lista() {
     return { lancs, cats };
   }, [mes, cat]);
 
+  const catId = (l: Lancamento) =>
+    l.categoriaId ?? (l as unknown as { categoria_id?: number }).categoria_id;
+
+  const nomeCategoria = (l: Lancamento) => {
+    if (l.categoria && typeof l.categoria === 'object') {
+      return l.categoria.nome;
+    }
+    if (typeof l.categoria === 'string') {
+      return l.categoria;
+    }
+    return data?.cats.find((k) => k.id === catId(l))?.nome ?? 'Sem categoria';
+  };
+
   const editar = (l: Lancamento) =>
     router.push({
       pathname: '/lancamentos/[id]',
-      params: { id: String(l.id), descricao: l.descricao, valor: String(l.valor), data: l.data.slice(0, 10), tipo: l.tipo, categoria_id: String(l.categoria_id) },
+      params: {
+        id: String(l.id),
+        descricao: l.descricao,
+        valor: String(l.valor),
+        data: l.data.slice(0, 10),
+        tipo: l.tipo,
+        categoriaId: String(catId(l) ?? ''),
+      },
     });
 
   return (
@@ -40,7 +60,7 @@ export default function Lista() {
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
                 <View style={{ flex: 1 }}>
                   <Text style={t.h2}>{l.descricao}</Text>
-                  <Text style={t.muted}>{l.categoria ?? data.cats.find((k) => k.id === l.categoria_id)?.nome} · {dataBR(l.data)}</Text>
+                  <Text style={t.muted}>{nomeCategoria(l)} · {dataBR(l.data)}</Text>
                 </View>
                 <Text style={[t.h2, { color: receita ? c.green : c.red }]}>{receita ? '+' : '−'} {brl(l.valor)}</Text>
               </View>
