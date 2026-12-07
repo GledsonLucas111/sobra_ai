@@ -1,5 +1,5 @@
 import app from '@adonisjs/core/services/app'
-import { HttpContext, ExceptionHandler } from '@adonisjs/core/http'
+import { ExceptionHandler, type HttpContext } from '@adonisjs/core/http'
 import { errors as vineErrors } from '@vinejs/vine'
 
 export default class HttpExceptionHandler extends ExceptionHandler {
@@ -32,7 +32,8 @@ export default class HttpExceptionHandler extends ExceptionHandler {
 
     const status = pgError?.status
     if (status && status >= 400 && status < 500) {
-      const mensagem = status === 404 ? 'Rota não encontrada' : (pgError.message ?? 'Requisição inválida')
+      const mensagem =
+        status === 404 ? 'Rota não encontrada' : (pgError.message ?? 'Requisição inválida')
       return ctx.response.status(status).send({ erro: mensagem })
     }
 

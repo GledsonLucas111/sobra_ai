@@ -1,7 +1,6 @@
 import { paraCentavos, paraReais, arredondar1 } from '#services/dinheiro'
 import type { LancamentoSerializado } from '#services/serializadores'
 
-/** Subconjunto de campos necessários para os cálculos (facilita testes unitários). */
 export type MovimentoMes = Pick<
   LancamentoSerializado,
   'id' | 'descricao' | 'valor' | 'tipo' | 'recorrente'
@@ -33,13 +32,10 @@ export interface GastoPorCategoria {
   nome: string
   essencial: boolean
   total: number
-  /** % em relação ao total de despesas do mês */
   percentualDasDespesas: number
-  /** % em relação à renda do mês (null se não houve receita) */
   percentualDaRenda: number | null
 }
 
-/** Total de despesas por categoria, da maior para a menor (RF05). */
 export function gastosPorCategoria(movimentos: MovimentoMes[]): GastoPorCategoria[] {
   const { receitasCentavos, despesasCentavos } = calcularTotais(movimentos)
   const mapa = new Map<number, { nome: string; essencial: boolean; centavos: number }>()
@@ -68,7 +64,6 @@ export function gastosPorCategoria(movimentos: MovimentoMes[]): GastoPorCategori
     .sort((a, b) => b.total - a.total)
 }
 
-/** Resposta completa de GET /resumo (RF03 + RF05). */
 export function montarResumo(mes: string, movimentos: MovimentoMes[]) {
   const totais = calcularTotais(movimentos)
   return {

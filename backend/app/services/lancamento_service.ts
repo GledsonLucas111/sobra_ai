@@ -2,7 +2,6 @@ import Lancamento from '#models/lancamento'
 import { intervaloDoMes } from '#services/periodo'
 import { serializarLancamento } from '#services/serializadores'
 
-/** Busca todos os lançamentos do usuário em um mês (AAAA-MM), já serializados. */
 export async function buscarLancamentosDoMes(usuarioId: number, mes: string) {
   const { inicio, fim } = intervaloDoMes(mes)
 

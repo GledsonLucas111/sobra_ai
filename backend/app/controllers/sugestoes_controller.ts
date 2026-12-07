@@ -11,8 +11,9 @@ export default class SugestoesController {
   async show({ request, auth }: HttpContext) {
     const usuarioId = auth.getUserOrFail().id
     const { mes = mesAtual(), limite } = await sugestoesValidator.validate(request.qs())
-    const limitePercentual =
+    const limitePercentual = Number(
       limite ?? env.get('SUGESTOES_LIMITE_PERCENTUAL') ?? LIMITE_PERCENTUAL_PADRAO
+    )
 
     const movimentos = await buscarLancamentosDoMes(usuarioId, mes)
     const totais = calcularTotais(movimentos)

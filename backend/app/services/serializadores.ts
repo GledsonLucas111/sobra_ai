@@ -11,7 +11,6 @@ export function serializarCategoria(categoria: Categoria) {
   }
 }
 
-/** Formato enviado ao app: valor como number e data como 'AAAA-MM-DD'. */
 export function serializarLancamento(lancamento: Lancamento) {
   return {
     id: lancamento.id,

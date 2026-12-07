@@ -7,9 +7,7 @@ import {
 } from '#services/dinheiro'
 import { calcularTotais, gastosPorCategoria, type MovimentoMes } from '#services/resumo_service'
 
-/** Percentual de redução sugerido para categorias acima do limite. */
 export const REDUCAO_SUGERIDA_PERCENTUAL = 20
-/** Quantidade de maiores despesas listadas quando as despesas superam as receitas. */
 export const QTD_MAIORES_DESPESAS = 5
 export const LIMITE_PERCENTUAL_PADRAO = 20
 
@@ -25,7 +23,6 @@ export interface Sugestao {
   severidade: 'alta' | 'media'
   titulo: string
   mensagem: string
-  /** Quanto o usuário poderia economizar seguindo a sugestão (em reais) */
   economiaPotencial: number
   categoriaId?: number
   percentualDaRenda?: number
@@ -41,12 +38,6 @@ function paraItem(mov: MovimentoMes): ItemSugestao {
   }
 }
 
-/**
- * RF06 - Sugestões de economia. Regras:
- *  1. Categoria não essencial acima de X% da renda do mês -> alerta.
- *  2. Despesas > receitas -> lista as maiores despesas de categorias não essenciais.
- *  3. Despesas recorrentes não essenciais (ex.: assinaturas) somadas como possível economia.
- */
 export function gerarSugestoes(
   movimentos: MovimentoMes[],
   limitePercentual: number = LIMITE_PERCENTUAL_PADRAO
@@ -58,7 +49,6 @@ export function gerarSugestoes(
     (m) => m.tipo === 'despesa' && !m.categoria.essencial
   )
 
-  // Regra 2: despesas superam as receitas
   if (despesasCentavos > receitasCentavos) {
     const maiores = [...despesasNaoEssenciais]
       .sort((a, b) => b.valor - a.valor)
@@ -79,7 +69,6 @@ export function gerarSugestoes(
     })
   }
 
-  // Regra 1: categoria não essencial pesando muito na renda
   if (receitasCentavos > 0) {
     for (const gasto of gastosPorCategoria(movimentos)) {
       if (gasto.essencial || gasto.percentualDaRenda === null) continue
@@ -101,7 +90,6 @@ export function gerarSugestoes(
     }
   }
 
-  // Regra 3: despesas recorrentes não essenciais
   const recorrentes = despesasNaoEssenciais.filter((m) => m.recorrente)
   if (recorrentes.length > 0) {
     const total = recorrentes.reduce((acc, m) => acc + paraCentavos(m.valor), 0)

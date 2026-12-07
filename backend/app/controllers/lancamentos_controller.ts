@@ -9,7 +9,6 @@ import {
   updateLancamentoValidator,
 } from '#validators/lancamento'
 
-
 async function validarCategoria(usuarioId: number, categoriaId: number, tipo: TipoLancamento) {
   const categoria = await Categoria.query()
     .where('id', categoriaId)
